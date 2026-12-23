@@ -251,7 +251,7 @@ bool UIExtActorSelector::CallUIExtMessageBox(
 {
     // Use SkyrimVM like OStim does
     const auto skyrimVM = RE::SkyrimVM::GetSingleton();
-    auto vm = skyrimVM ? skyrimVM->impl : nullptr;
+    auto vm = skyrimVM ? skyrimVM->GetVMRuntimeData().impl : nullptr;
     if (!vm) {
         spdlog::error("UIExtActorSelector: VM not available");
         return false;

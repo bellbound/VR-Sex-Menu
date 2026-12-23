@@ -29,7 +29,7 @@ namespace VRSexMenu
             using Slot = RE::BGSBipedObjectForm::BipedObjectSlot;
             using SlotType = std::underlying_type_t<Slot>;
 
-            auto slots = armor->GetSlotMask();
+            auto slots = armor->GetSlotMask().get();
 
             // Check for body armor slots (30-39 primarily)
             // Slot 30 = Head, 31 = Hair, 32 = Body, 33 = Hands, 37 = Feet, 39 = Shield
@@ -299,7 +299,7 @@ namespace VRSexMenu
         bool IsArmorEquipped(RE::Actor* actor, RE::TESObjectARMO* armor)
         {
             if (!actor || !armor) return false;
-            auto slotMask = armor->GetSlotMask();
+            auto slotMask = armor->GetSlotMask().get();
             auto* wornArmor = actor->GetWornArmor(slotMask);
             return wornArmor && wornArmor->GetFormID() == armor->GetFormID();
         }

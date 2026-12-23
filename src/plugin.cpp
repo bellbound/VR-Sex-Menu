@@ -157,13 +157,13 @@ void MessageHandler(SKSE::MessagingInterface::Message* a_msg)
 	case SKSE::MessagingInterface::kPostLoadGame:
 		// Notify user if VR interactivity is unavailable due to missing dependency
 		if (InputManager::GetSingleton()->IsSkyrimVRToolsMissing()) {
-			RE::DebugNotification("VR Sex Menu: SkyrimVRTools not found - VR interactions disabled");
+			RE::SendHUDMessage::ShowHUDMessage("VR Sex Menu: SkyrimVRTools not found - VR interactions disabled");
 			spdlog::warn("Displayed user notification: SkyrimVRTools missing");
 		}
 
 		// Notify user if 3DUI is missing (deferred from DataLoaded, only show once per session)
 		if (g_3DUIMissing && !g_3DUIMissingNotificationShown) {
-			RE::DebugNotification("VR Sex Menu: Requirement 3DUI is missing, disabling mod functionality");
+			RE::SendHUDMessage::ShowHUDMessage("VR Sex Menu: Requirement 3DUI is missing, disabling mod functionality");
 			spdlog::warn("Displayed user notification: 3DUI missing");
 			g_3DUIMissingNotificationShown = true;
 		}
@@ -172,13 +172,13 @@ void MessageHandler(SKSE::MessagingInterface::Message* a_msg)
 	case SKSE::MessagingInterface::kNewGame:
 		// Notify user if VR interactivity is unavailable due to missing dependency
 		if (InputManager::GetSingleton()->IsSkyrimVRToolsMissing()) {
-			RE::DebugNotification("VR Sex Menu: SkyrimVRTools not found - VR interactions disabled");
+			RE::SendHUDMessage::ShowHUDMessage("VR Sex Menu: SkyrimVRTools not found - VR interactions disabled");
 			spdlog::warn("Displayed user notification: SkyrimVRTools missing");
 		}
 
 		// Notify user if 3DUI is missing (deferred from DataLoaded, only show once per session)
 		if (g_3DUIMissing && !g_3DUIMissingNotificationShown) {
-			RE::DebugNotification("VR Sex Menu: Requirement 3DUI is missing, disabling mod functionality");
+			RE::SendHUDMessage::ShowHUDMessage("VR Sex Menu: Requirement 3DUI is missing, disabling mod functionality");
 			spdlog::warn("Displayed user notification: 3DUI missing");
 			g_3DUIMissingNotificationShown = true;
 		}

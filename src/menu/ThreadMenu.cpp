@@ -384,7 +384,7 @@ void ThreadMenu::OnRestartActivated()
             if (menu && menu->IsVisible() && menu->m_hoverText) {
                 menu->m_hoverText->SetText(L"Could not restart - actors still busy");
             }
-            RE::DebugNotification("VR Sex Menu: could not restart the scene");
+            RE::SendHUDMessage::ShowHUDMessage("VR Sex Menu: could not restart the scene");
         });
 }
 
