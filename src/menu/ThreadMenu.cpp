@@ -14,6 +14,7 @@
 #include "../ostim/ThreadTracker.h"
 #include "../persistence/MenuViewState.h"
 #include "../persistence/ThreadStorageManager.h"
+#include "../relocate/SceneRelocator.h"
 #include <RE/Skyrim.h>
 #include <spdlog/spdlog.h>
 #include <algorithm>
@@ -272,6 +273,8 @@ void ThreadMenu::UnregisterTrackerListeners()
 
 void ThreadMenu::Hide()
 {
+    SceneRelocator::GetSingleton()->CancelAiming();
+
     // Unregister listeners before hiding
     UnregisterTrackerListeners();
 
@@ -359,6 +362,18 @@ void ThreadMenu::OnThreadEnded()
     if (m_hoverText) {
         m_hoverText->SetText(L"Scene ended");
     }
+}
+
+void ThreadMenu::OnRelocateActivated(bool isLeftHand)
+{
+    if (m_threadId < 0 || !m_root) return;
+
+    // Out of the way while pointing, back when that is over
+    m_root->SetVisible(false);
+    if (m_hoverText) m_hoverText->SetText(L"");
+    SceneRelocator::GetSingleton()->StartAiming(m_threadId, isLeftHand, [this] {
+        if (m_visible && m_root) m_root->SetVisible(true);
+    });
 }
 
 void ThreadMenu::OnRestartActivated()
@@ -588,6 +603,7 @@ void ThreadMenu::RebuildControlRow()
     m_controlRow->Clear();
     m_stopButton = nullptr;
     m_undressButton = nullptr;
+    m_relocateButton = nullptr;
     m_restartButton = nullptr;
     m_centerOrb = nullptr;
     m_viewToggleButton = nullptr;
@@ -628,6 +644,10 @@ void ThreadMenu::RebuildControlRow()
             L"Stop Scene", &m_stopButton});
         buttons.push_back({"mm_undress_button", "textures\\VRSexMenu\\undress-partial.dds",
             L"Undress Actors", &m_undressButton});
+        if (SceneRelocator::GetSingleton()->IsAvailable()) {
+            buttons.push_back({"relocate_button", "textures\\VRSexMenu\\relocate.dds",
+                L"Move Scene", &m_relocateButton});
+        }
     }
     if (layout.restart) {
         buttons.push_back({"restart_button", "textures\\VRSexMenu\\rewind.dds",
@@ -1556,6 +1576,11 @@ bool ThreadMenu::HandleEvent(const P3DUI::Event* event)
         // Undress button - cycle through undress states
         if (id == "mm_undress_button") {
             OnUndressButtonClicked();
+            return true;
+        }
+
+        if (id == "relocate_button") {
+            OnRelocateActivated(event->isLeftHand);
             return true;
         }
 

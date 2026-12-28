@@ -22,6 +22,9 @@
 [color=#ffe599][size=4][b]◈ Put The Menu Where You Want It[/b][/size][/color]
 [size=4]Grab the glowing orb and move the menu anywhere around you.[/size]
 
+[color=#ffe599][size=4][b]◈ Move The Scene[/b][/size][/color]
+[size=4]The scene started inside a table? Press the pin button, point your hand at a better spot and pull the trigger. The animation goes on over there.[/size]
+
 [color=#ffe599][size=4][b]◈ Undress And Redress[/b][/size][/color]
 [size=4]Take an NPC's clothes off and put them back on straight from the menu.[/size]
 

@@ -55,6 +55,14 @@ struct ActorLookOverride {
     int lookLeft = 0;            // -100 to 100 (negative = look right)
 };
 
+// 3D offset for scene positioning
+struct SceneOffset {
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+    float rotation = 0.0f;       // Rotation in degrees
+};
+
 // Actor definition within a scene
 struct SceneActor {
     std::string type = "npc";    // Actor type: "npc", "creature", etc.
@@ -64,6 +72,7 @@ struct SceneActor {
     float scaleHeight = 0.0f;    // Height for scale calculation
     bool feetOnGround = true;    // Whether feet should be grounded
     bool noStrip = false;        // Prevent undressing
+    SceneOffset offset;          // Added to the scene's own
 
     std::vector<std::string> tags;       // Actor-specific tags
     std::set<std::string> requirements;  // Required traits (e.g., "sos", "futa")
@@ -91,14 +100,6 @@ struct SceneAction {
     bool muted = false;          // Suppress sounds
     bool doPeaks = true;         // Enable peak expressions
     bool peaksAnnotated = false; // Peaks defined via annotations
-};
-
-// 3D offset for scene positioning
-struct SceneOffset {
-    float x = 0.0f;
-    float y = 0.0f;
-    float z = 0.0f;
-    float rotation = 0.0f;       // Rotation in degrees
 };
 
 // Complete scene definition

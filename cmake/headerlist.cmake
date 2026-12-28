@@ -36,6 +36,9 @@ set(headers ${headers}
     src/menu/ThreadMenu.h
     src/menu/ActorActivationHandler.h
     src/menu/ThreadMenuHotkeyManager.h
+    src/relocate/AimBeam.h
+    src/relocate/SceneRelocator.h
+    src/util/FrameHook.h
     src/papyrus/PapyrusInterface.h
     src/papyrus/PapyrusVRSexMenuApi.h
     external/VRManagerAPI.h

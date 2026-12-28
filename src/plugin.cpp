@@ -19,6 +19,8 @@
 #include "ostim/CompatibilityTable.h"
 #include "ostim/ActorPropertyTable.h"
 #include "papyrus/PapyrusVRSexMenuApi.h"
+#include "relocate/SceneRelocator.h"
+#include "util/FrameHook.h"
 #include "config/ConfigStorage.h"
 #include "config/ConfigStoragePapyrusAdapter.h"
 #include "config/ConfigOptions.h"
@@ -72,6 +74,7 @@ static bool TryInitOstimInterface(const char* stage)
 static void ResetSceneState()
 {
 	ThreadMenu::GetSingleton()->Reset();
+	SceneRelocator::GetSingleton()->Reset();
 	SceneStartManager::GetSingleton()->Reset();
 	ThreadTracker::GetSingleton()->Reset();
 	VRSexMenu::UndressManager::GetSingleton()->Reset();
@@ -152,6 +155,8 @@ void MessageHandler(SKSE::MessagingInterface::Message* a_msg)
 		// Initialize hotkey manager for opening ThreadMenu via button press
 		ThreadMenuHotkeyManager::GetSingleton()->Initialize();
 
+		SceneRelocator::GetSingleton()->Initialize();
+
 		// Pre-load OStim scene data in background thread to avoid freeze on first menu open
 		std::thread([]() {
 			try {
@@ -230,6 +235,8 @@ SKSEPluginLoad(const SKSE::LoadInterface *skse) {
 	} else {
 		spdlog::warn("Serialization interface not available - thread persistence disabled");
 	}
+
+	FrameHook::Install([] { SceneRelocator::GetSingleton()->OnFrame(); });
 
 	auto messaging = SKSE::GetMessagingInterface();
 	if (!messaging->RegisterListener("SKSE", MessageHandler)) {

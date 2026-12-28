@@ -30,6 +30,9 @@ set(sources ${sources}
     src/menu/ThreadMenu.cpp
     src/menu/ActorActivationHandler.cpp
     src/menu/ThreadMenuHotkeyManager.cpp
+    src/relocate/AimBeam.cpp
+    src/relocate/SceneRelocator.cpp
+    src/util/FrameHook.cpp
     src/util/MessageBoxUtil.cpp
     src/papyrus/PapyrusInterface.cpp
     external/PapyrusVRTypes.cpp

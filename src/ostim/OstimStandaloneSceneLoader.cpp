@@ -132,6 +132,17 @@ namespace {
         return s;
     }
 
+    SceneOffset ParseOffset(const json& j) {
+        SceneOffset offset;
+        if (j.is_object()) {
+            offset.x = GetFloatOr(j, "x", 0.0f);
+            offset.y = GetFloatOr(j, "y", 0.0f);
+            offset.z = GetFloatOr(j, "z", 0.0f);
+            offset.rotation = GetFloatOr(j, "r", 0.0f);
+        }
+        return offset;
+    }
+
     SceneActor ParseActor(const json& j) {
         SceneActor actor;
         actor.type = GetLowerStringOr(j, "type", "npc");
@@ -141,6 +152,7 @@ namespace {
         actor.scaleHeight = GetFloatOr(j, "scaleHeight", 0.0f);
         actor.feetOnGround = GetBoolOr(j, "feetOnGround", true);
         actor.noStrip = GetBoolOr(j, "noStrip", false);
+        if (j.contains("offset")) actor.offset = ParseOffset(j["offset"]);
         actor.tags = GetStringArray(j, "tags");
         actor.requirements = GetLowerStringSet(j, "requirements");
         actor.lookUp = GetIntOr(j, "lookUp", 0);
@@ -162,17 +174,6 @@ namespace {
         action.doPeaks = GetBoolOr(j, "doPeaks", true);
         action.peaksAnnotated = GetBoolOr(j, "peaksAnnotated", false);
         return action;
-    }
-
-    SceneOffset ParseOffset(const json& j) {
-        SceneOffset offset;
-        if (j.is_object()) {
-            offset.x = GetFloatOr(j, "x", 0.0f);
-            offset.y = GetFloatOr(j, "y", 0.0f);
-            offset.z = GetFloatOr(j, "z", 0.0f);
-            offset.rotation = GetFloatOr(j, "rotation", 0.0f);
-        }
-        return offset;
     }
 }
 

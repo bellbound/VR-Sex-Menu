@@ -143,7 +143,7 @@ private:
     {
         bool restart = false;
         bool minimize = false;
-        bool sceneControls = false;  // stop, undress and the view toggle
+        bool sceneControls = false;  // stop, undress, move and the view toggle
         bool vrControls = false;     // camera and lock-height, from OStim VR
 
         bool operator==(const ControlRowLayout& other) const
@@ -204,6 +204,10 @@ private:
     /// Called when restart button is clicked - restarts scene with same actors
     void OnRestartActivated();
 
+    /// Called when the move button is clicked - the hand that did gets a beam to
+    /// point out where the scene should go
+    void OnRelocateActivated(bool isLeftHand);
+
     /// Called when undress button is clicked - cycles through undress states
     void OnUndressButtonClicked();
 
@@ -241,6 +245,7 @@ private:
     P3DUI::Element* m_stopButton = nullptr;
     P3DUI::Element* m_minimizeButton = nullptr;
     P3DUI::Element* m_undressButton = nullptr;
+    P3DUI::Element* m_relocateButton = nullptr;
     P3DUI::Element* m_restartButton = nullptr;  // Shown when thread ends
     P3DUI::Element* m_viewToggleButton = nullptr;  // Graph <-> Category
     P3DUI::Element* m_cameraToggleButton = nullptr;  // First <-> third person
