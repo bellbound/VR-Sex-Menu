@@ -219,6 +219,15 @@ void SceneStartManager::AbandonPendingStart(uint64_t generation)
     }
 }
 
+void SceneStartManager::Reset()
+{
+    std::lock_guard<std::mutex> lock(m_pendingMutex);
+    if (m_pendingStart) {
+        ThreadTracker::GetSingleton()->RemoveThreadEndedListener(m_pendingStart->listenerHandle);
+        m_pendingStart.reset();
+    }
+}
+
 void SceneStartManager::DoStartScene(
     const std::vector<RE::Actor*>& sortedActors,
     const std::string& sceneId,

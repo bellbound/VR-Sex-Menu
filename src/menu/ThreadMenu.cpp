@@ -16,9 +16,9 @@
 #include "../persistence/ThreadStorageManager.h"
 #include <RE/Skyrim.h>
 #include <spdlog/spdlog.h>
-#include <codecvt>
-#include <locale>
 #include <algorithm>
+#include <chrono>
+#include <thread>
 
 namespace {
     // Grid geometry. The two views share one grid, so both are described here.
@@ -146,12 +146,22 @@ namespace {
     }
 }
 
-// Helper to convert string to wstring for tooltips
+// Helper to convert string to wstring for tooltips. Names from non-English games
+// are not always UTF-8; those are read in the system's codepage.
 static std::wstring ToWide(const std::string& str)
 {
     if (str.empty()) return L"";
-    std::wstring_convert<std::codecvt_utf8_utf16<wchar_t>> converter;
-    return converter.from_bytes(str);
+    auto convert = [&str](UINT codePage, DWORD flags) {
+        const int size = static_cast<int>(str.size());
+        const int length = MultiByteToWideChar(codePage, flags, str.data(), size, nullptr, 0);
+        std::wstring wide(static_cast<size_t>(length), L'\0');
+        if (length > 0) {
+            MultiByteToWideChar(codePage, flags, str.data(), size, wide.data(), length);
+        }
+        return wide;
+    };
+    std::wstring wide = convert(CP_UTF8, MB_ERR_INVALID_CHARS);
+    return wide.empty() ? convert(CP_ACP, 0) : wide;
 }
 
 void ThreadMenu::Show(int32_t threadId, const RE::NiPoint3& position, OpenHand hand)
@@ -274,6 +284,15 @@ void ThreadMenu::Hide()
     m_visible = false;
     m_threadId = -1;
     spdlog::info("ThreadMenu: Hidden");
+}
+
+void ThreadMenu::Reset()
+{
+    Hide();
+    m_currentActors.clear();
+    m_currentActorConditions.clear();
+    m_currentSceneId.clear();
+    m_playerInScene = false;
 }
 
 void ThreadMenu::OnExternalSceneChanged(const std::string& newSceneId)
@@ -863,12 +882,16 @@ void ThreadMenu::RefreshNavigations()
             }
         }
 
-        // Schedule a retry after a short delay using SKSE task interface
-        SKSE::GetTaskInterface()->AddTask([this]() {
-            if (m_visible && !m_currentSceneId.empty()) {
-                RefreshNavigations();
-            }
-        });
+        // Retry later. The wait has to be off the game thread: a task that queues
+        // itself again runs in the same frame, and freezes the game until loaded.
+        std::thread([this]() {
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            SKSE::GetTaskInterface()->AddTask([this]() {
+                if (m_visible && !m_currentSceneId.empty()) {
+                    RefreshNavigations();
+                }
+            });
+        }).detach();
         return;
     }
 

@@ -7,11 +7,17 @@
 [color=#ffe599][size=4][b]◈ Control Any Running Scene[/b][/size][/color]
 [size=4]Open a scene browser for any OStim scene happening near you and change the animation or end it. Works for scenes you are part of as well.[/size]
 
+[color=#ffe599][size=4][b]◈ Browse All Your Animations[/b][/size][/color]
+[size=4]Switch to the category view to see every installed animation your actors can perform, sorted into categories such as vaginal, blowjob, creature and femdom. Two buttons step through the stages of the one that is playing.[/size]
+
 [color=#ffe599][size=4][b]◈ Start Scenes Between NPCs[/b][/size][/color]
 [size=4]Pick the participants from a UI Extensions menu and the scene starts right there.[/size]
 
 [color=#ffe599][size=4][b]◈ Open It However You Like[/b][/size][/color]
 [size=4]Cast the lesser power at any NPC, or grab one with a hand and pull the trigger on the other. Running scenes can also be reached by activating a participant, or by holding grip and pulling the trigger near one. The spell can be removed from your inventory in the MCM if you only use the other options.[/size]
+
+[color=#ffe599][size=4][b]◈ Controller Shortcuts[/b][/size][/color]
+[size=4]Hold grip and press trigger to show or hide the menu, A for the next stage or B for the previous one. In your own scenes, grip + left stick switches the camera and grip + right stick locks your height to the body. Can be turned off in the MCM.[/size]
 
 [color=#ffe599][size=4][b]◈ Put The Menu Where You Want It[/b][/size][/color]
 [size=4]Grab the glowing orb and move the menu anywhere around you.[/size]
@@ -30,7 +36,10 @@
 [center][b][size=4]OStim Standalone VR[/size][/b][/center]
 [center][size=4][i]plus animation packs.[/i][/size][/center]
 [center][b][size=4][url=https://www.nexusmods.com/skyrimspecialedition/mods/169497]3DUI[/url][/size][/b][/center]
+[center][size=4][i]version 0.10.13 or newer.[/i][/size][/center]
 [center][b][size=4][url=https://www.nexusmods.com/skyrimspecialedition/mods/27782]Skyrim VR Tools[/url][/size][/b][/center]
+[center][b][size=4][url=https://www.nexusmods.com/skyrimspecialedition/mods/58101]VR Address Library for SKSEVR[/url][/size][/b][/center]
+[center][size=4][i]version 0.250 or newer.[/i][/size][/center]
 [center][b][size=4][url=https://www.nexusmods.com/skyrimspecialedition/mods/17561]UI Extensions[/url][/size][/b][/center]
 [center][/center]
 [center][b][size=4][url=https://www.nexusmods.com/skyrimspecialedition/mods/43930]HIGGS[/url] & [url=https://www.nexusmods.com/skyrimspecialedition/mods/66025]PLANCK[/url][/size][/b][/center]
@@ -39,4 +48,15 @@
 [center][size=4][i]not required, futa characters are given male and female animations if you use either.[/i][/size][/center]
 
 [color=#ffe599][size=4][b]Safety & Compatibility[/b][/size][/color]
-[size=4]This is an SKSE mod, so it can be installed or uninstalled at any point in a playthrough. There are no known incompatibilities - please let me know if you find one.[/size]
+[size=4]Can be installed at any point in a playthrough. There are no known incompatibilities - please let me know if you find one.[/size]
+
+
+[center][color=#ffd966][size=5][b]CREDITS[/b][/size][/color][/center]
+[size=4]◈ OStim Standalone by VersuchDrei
+◈ SkyrimVRTools by artumino
+◈ PLANCK by adamhynek
+◈ CommonLibSSE-NG by alandtse
+◈ AI was used in the making of this mod's source code[/size]
+
+[center][color=#ffd966][size=5][b]SOURCE CODE[/b][/size][/color][/center]
+[center][size=4][url=https://github.com/bellbound/VR-Sex-Menu]Github[/url] - GPL-3.0-or-later with modding exceptions[/size][/center]

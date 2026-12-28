@@ -4,11 +4,14 @@
 #include "MenuChecker.h"
 #include "VRSexMenuManager.h"
 #include "menu/ActorActivationHandler.h"
+#include "menu/SceneStartManager.h"
+#include "menu/ThreadMenu.h"
 #include "menu/ThreadMenuHotkeyManager.h"
 #include "persistence/SaveGameDataManager.h"
 #include "ostim/OstimStandaloneSceneLoader.h"
 #include "ostim/OstimTranslationLoader.h"
 #include "ostim/ThreadHeadIndex.h"
+#include "ostim/ThreadTracker.h"
 #include "category/CategoryRepository.h"
 #include "category/CategorySceneIndex.h"
 #include "ostim/OstimThreadInterface.h"
@@ -64,6 +67,28 @@ static bool TryInitOstimInterface(const char* stage)
 	return true;
 }
 
+// Nothing known about the running scenes survives a load: OStim drops them, and
+// the actors they point at may no longer exist.
+static void ResetSceneState()
+{
+	ThreadMenu::GetSingleton()->Reset();
+	SceneStartManager::GetSingleton()->Reset();
+	ThreadTracker::GetSingleton()->Reset();
+	VRSexMenu::UndressManager::GetSingleton()->Reset();
+}
+
+static void Notify3DUIProblem()
+{
+	if (!g_3DUIMissing || g_3DUIMissingNotificationShown) {
+		return;
+	}
+	RE::SendHUDMessage::ShowHUDMessage(VRSexMenuManager::GetSingleton()->Is3DUIOutdated()
+		? "VR Sex Menu: your 3DUI is too old, please update it to 0.10.13 or newer"
+		: "VR Sex Menu: Requirement 3DUI is missing, disabling mod functionality");
+	spdlog::warn("Displayed user notification: 3DUI missing or too old");
+	g_3DUIMissingNotificationShown = true;
+}
+
 void MessageHandler(SKSE::MessagingInterface::Message* a_msg)
 {
 	switch (a_msg->type) {
@@ -117,7 +142,7 @@ void MessageHandler(SKSE::MessagingInterface::Message* a_msg)
 				spdlog::warn("Failed to register ActorMenu element - ActorMenu may not be available");
 			}
 		} else {
-			spdlog::warn("Failed to initialize VRSexMenuManager - 3DUI.dll may not be installed");
+			spdlog::warn("Failed to initialize VRSexMenuManager - 3DUI.dll may be missing or too old");
 			g_3DUIMissing = true;
 		}
 
@@ -129,29 +154,34 @@ void MessageHandler(SKSE::MessagingInterface::Message* a_msg)
 
 		// Pre-load OStim scene data in background thread to avoid freeze on first menu open
 		std::thread([]() {
-			spdlog::info("Background loading: Starting OStim scene pre-load");
-			Ostim::OstimStandaloneSceneLoader::GetSingleton()->EnsureLoaded();
-			Ostim::OstimTranslationLoader::GetSingleton()->EnsureLoaded();
-			spdlog::info("Background loading: OStim scene pre-load complete ({} scenes, {} translations)",
-				Ostim::OstimStandaloneSceneLoader::GetSingleton()->GetSceneCount(),
-				Ostim::OstimTranslationLoader::GetSingleton()->GetTranslationCount());
+			try {
+				spdlog::info("Background loading: Starting OStim scene pre-load");
+				Ostim::OstimStandaloneSceneLoader::GetSingleton()->EnsureLoaded();
+				Ostim::OstimTranslationLoader::GetSingleton()->EnsureLoaded();
+				spdlog::info("Background loading: OStim scene pre-load complete ({} scenes, {} translations)",
+					Ostim::OstimStandaloneSceneLoader::GetSingleton()->GetSceneCount(),
+					Ostim::OstimTranslationLoader::GetSingleton()->GetTranslationCount());
 
-			// Category browser indexes. Built here too, so opening the menu in
-			// category view never walks every installed scene on the game thread.
-			VRSexMenu::CategoryRepository::GetSingleton()->EnsureLoaded();
-			Ostim::ThreadHeadIndex::GetSingleton()->EnsureBuilt();
-			VRSexMenu::CategorySceneIndex::GetSingleton()->EnsureBuilt();
-			spdlog::info("Background loading: Category index complete "
-				"({} categories, {} thread heads, {} of them browsable)",
-				VRSexMenu::CategoryRepository::GetSingleton()->GetCategories().size(),
-				Ostim::ThreadHeadIndex::GetSingleton()->GetHeads().size(),
-				Ostim::ThreadHeadIndex::GetSingleton()->GetBrowsableHeads().size());
+				// Category browser indexes. Built here too, so opening the menu in
+				// category view never walks every installed scene on the game thread.
+				VRSexMenu::CategoryRepository::GetSingleton()->EnsureLoaded();
+				Ostim::ThreadHeadIndex::GetSingleton()->EnsureBuilt();
+				VRSexMenu::CategorySceneIndex::GetSingleton()->EnsureBuilt();
+				spdlog::info("Background loading: Category index complete "
+					"({} categories, {} thread heads, {} of them browsable)",
+					VRSexMenu::CategoryRepository::GetSingleton()->GetCategories().size(),
+					Ostim::ThreadHeadIndex::GetSingleton()->GetHeads().size(),
+					Ostim::ThreadHeadIndex::GetSingleton()->GetBrowsableHeads().size());
+			} catch (const std::exception& e) {
+				spdlog::error("Background loading failed: {}", e.what());
+			}
 		}).detach();
 
 		break;
 
 	case SKSE::MessagingInterface::kPreLoadGame:
 		spdlog::info("PreLoadGame");
+		ResetSceneState();
 		break;
 
 	case SKSE::MessagingInterface::kPostLoadGame:
@@ -162,14 +192,12 @@ void MessageHandler(SKSE::MessagingInterface::Message* a_msg)
 		}
 
 		// Notify user if 3DUI is missing (deferred from DataLoaded, only show once per session)
-		if (g_3DUIMissing && !g_3DUIMissingNotificationShown) {
-			RE::SendHUDMessage::ShowHUDMessage("VR Sex Menu: Requirement 3DUI is missing, disabling mod functionality");
-			spdlog::warn("Displayed user notification: 3DUI missing");
-			g_3DUIMissingNotificationShown = true;
-		}
+		Notify3DUIProblem();
 		break;
 
 	case SKSE::MessagingInterface::kNewGame:
+		ResetSceneState();
+
 		// Notify user if VR interactivity is unavailable due to missing dependency
 		if (InputManager::GetSingleton()->IsSkyrimVRToolsMissing()) {
 			RE::SendHUDMessage::ShowHUDMessage("VR Sex Menu: SkyrimVRTools not found - VR interactions disabled");
@@ -177,11 +205,7 @@ void MessageHandler(SKSE::MessagingInterface::Message* a_msg)
 		}
 
 		// Notify user if 3DUI is missing (deferred from DataLoaded, only show once per session)
-		if (g_3DUIMissing && !g_3DUIMissingNotificationShown) {
-			RE::SendHUDMessage::ShowHUDMessage("VR Sex Menu: Requirement 3DUI is missing, disabling mod functionality");
-			spdlog::warn("Displayed user notification: 3DUI missing");
-			g_3DUIMissingNotificationShown = true;
-		}
+		Notify3DUIProblem();
 		break;
 	}
 }

@@ -31,6 +31,7 @@ public:
     // === Accessors ===
 
     bool IsInitialized() const { return m_initialized; }
+    bool Is3DUIOutdated() const { return m_outdated3DUI; }
     P3DUI::Interface001* GetInterface() const { return m_interface; }
 
     // === Scene Lifecycle ===
@@ -68,6 +69,7 @@ private:
     P3DUI::Interface001* m_interface = nullptr;
     P3DUI::ActorMenuInterface* m_actorMenu = nullptr;
     bool m_initialized = false;
+    bool m_outdated3DUI = false;
     bool m_actorMenuRegistered = false;
 
     /// Currently active thread ID (for menu coordination)

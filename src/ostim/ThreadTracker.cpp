@@ -221,3 +221,11 @@ void ThreadTracker::OnThreadEnded(int32_t threadId)
         listener(threadId);
     }
 }
+
+void ThreadTracker::Reset()
+{
+    std::unique_lock lock(m_mutex);
+    m_actorToThreadId.clear();
+    m_threadIdToActors.clear();
+    m_threadIdToSceneId.clear();
+}

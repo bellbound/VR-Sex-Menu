@@ -94,6 +94,10 @@ public:
     /// Called when a thread ends. Removes all tracking data for the thread.
     void OnThreadEnded(int32_t threadId);
 
+    /// Forget every thread. OStim drops its threads without an event when
+    /// another save is loaded.
+    void Reset();
+
 private:
     ThreadTracker() = default;
     ~ThreadTracker() = default;

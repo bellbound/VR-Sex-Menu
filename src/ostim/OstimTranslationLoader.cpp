@@ -2,8 +2,6 @@
 #include "../log.h"
 #include <fstream>
 #include <filesystem>
-#include <codecvt>
-#include <locale>
 
 namespace fs = std::filesystem;
 
@@ -98,8 +96,12 @@ void OstimTranslationLoader::LoadTranslationFile(const fs::path& filePath)
     }
 
     // Convert wstring to UTF-8 string
-    std::wstring_convert<std::codecvt_utf8_utf16<wchar_t>> converter;
-    std::string content = converter.to_bytes(wideContent);
+    const int wideLength = static_cast<int>(wideContent.size());
+    const int length = WideCharToMultiByte(CP_UTF8, 0, wideContent.data(), wideLength,
+        nullptr, 0, nullptr, nullptr);
+    std::string content(static_cast<size_t>(length), '\0');
+    WideCharToMultiByte(CP_UTF8, 0, wideContent.data(), wideLength,
+        content.data(), length, nullptr, nullptr);
 
     // Parse line by line
     std::istringstream stream(content);

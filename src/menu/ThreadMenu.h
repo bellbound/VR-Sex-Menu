@@ -56,6 +56,9 @@ public:
     /// Hide the menu
     void Hide();
 
+    /// Hide and forget the scene and its actors. For when another save is loaded.
+    void Reset();
+
     /// Check if the menu is currently visible
     bool IsVisible() const { return m_visible; }
 

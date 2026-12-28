@@ -23,8 +23,17 @@ bool VRSexMenuManager::Initialize()
         return false;
     }
 
-    spdlog::info("VRSexMenuManager: Got 3DUI interface v{}",
-        m_interface->GetInterfaceVersion());
+    const auto version = m_interface->GetInterfaceVersion();
+    spdlog::info("VRSexMenuManager: Got 3DUI interface v{}", version);
+
+    // An older 3DUI lacks functions the menu calls, and would crash the game
+    if (version < P3DUI::P3DUI_INTERFACE_VERSION) {
+        spdlog::error("VRSexMenuManager: 3DUI is too old, need v{}",
+            P3DUI::P3DUI_INTERFACE_VERSION);
+        m_interface = nullptr;
+        m_outdated3DUI = true;
+        return false;
+    }
 
     m_initialized = true;
     return true;

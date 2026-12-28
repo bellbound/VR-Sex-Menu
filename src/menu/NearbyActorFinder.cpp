@@ -139,6 +139,11 @@ bool NearbyActorFinder::IsValidNPC(RE::Actor* actor)
         return false;
     }
 
+    // By keyword, not by playable race: vampires and custom races are people too
+    if (Config::IsFilterCreaturesEnabled() && !actor->HasKeywordString("ActorTypeNPC")) {
+        return false;
+    }
+
     return true;
 }
 

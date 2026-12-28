@@ -44,6 +44,10 @@ public:
     /// @return true if Papyrus call was dispatched, false on immediate failure
     bool StartScene(const std::vector<RE::Actor*>& actors, ThreadCallback callback);
 
+    /// Forget a start that waits for other scenes to end. For when another save
+    /// is loaded.
+    void Reset();
+
     /// Get the starting scene ID for a given gender signature.
     ///
     /// @param genderSignature String like "MF", "FF", "MMF", etc.
