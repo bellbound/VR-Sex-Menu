@@ -30,6 +30,15 @@ namespace {
     }
 }
 
+// Other mods that use the same buttons ask this before they act (Quick Mod Menu NG's thumbstick click).
+extern "C" __declspec(dllexport) uint64_t GetClaimedVRButtons(bool leftHand)
+{
+    auto* menu = ThreadMenu::GetSingleton();
+    const bool wanted = IsGripHeld(leftHand) && menu->IsVisible() && menu->WantsVRControls() &&
+                        Config::IsModEnabled() && Config::AreSceneHotkeysEnabled();
+    return wanted ? vr::ButtonMaskFromId(vr::k_EButton_SteamVR_Touchpad) : 0;
+}
+
 void ThreadMenuHotkeyManager::Initialize()
 {
     if (m_initialized) {
