@@ -42,6 +42,8 @@
 [center][size=4][i]version 0.250 or newer.[/i][/size][/center]
 [center][b][size=4][url=https://www.nexusmods.com/skyrimspecialedition/mods/17561]UI Extensions[/url][/size][/b][/center]
 [center][/center]
+[center][b][size=4][url=https://www.nexusmods.com/skyrimspecialedition/mods/106712]Skyrim VR ESL Support[/url][/size][/b][/center]
+[center][size=4][i]not required, but without it the plugin takes a full slot in your load order.[/i][/size][/center]
 [center][b][size=4][url=https://www.nexusmods.com/skyrimspecialedition/mods/43930]HIGGS[/url] & [url=https://www.nexusmods.com/skyrimspecialedition/mods/66025]PLANCK[/url][/size][/b][/center]
 [center][size=4][i]not required, but needed to grab NPCs to open the menu.[/i][/size][/center]
 [center][b][size=4]TNG / SOS[/size][/b][/center]
